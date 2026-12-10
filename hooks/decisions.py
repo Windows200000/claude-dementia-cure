@@ -6,6 +6,9 @@
   decisions.py reindex [FILE]   rewrite the INDEX block from the entries
   decisions.py find KEYWORD...  full entries matching keywords/topics first, then text hits
   decisions.py show D-007       one entry in full
+  decisions.py update [FILE] [--force|--dry-run]
+                                update the instruction block in ~/.claude/CLAUDE.md from the kit repo
+                                (the hook does this itself at most weekly; DECISIONS_NO_UPDATE=1 turns it off)
 
 The store is DECISIONS.md in the project directory ($CLAUDE_PROJECT_DIR, else the
 current directory) and, for decisions that hold in every project, ~/.claude/DECISIONS.md.
@@ -132,7 +135,83 @@ def cmd_hook():
                              "and was cut here. Tell the owner: split or trim the store. Search the file "
                              "with `find` for the entries that are missing from this list.]"]
             break
+    note = None if os.environ.get("DECISIONS_NO_UPDATE") else update_block(Path.home() / ".claude" / "CLAUDE.md", quiet=True)
+    if note:
+        out.insert(0, "[Kit: " + note + ". Tell the owner in one sentence.]")
     print("\n".join(out))
+
+
+# ---- keeping the instruction block current -------------------------------------------------
+RAW = os.environ.get("DECISIONS_KIT_RAW", "https://raw.githubusercontent.com/Windows200000/claude-dementia-cure/main/")  # override only for tests
+BLOCK_RE = re.compile(r"=+ DECISION STORE: START =+\n.*?\n=+ DECISION STORE: END =+", re.S)
+VER_RE = re.compile(r"Kit version:? (\d+\.\d+\.\d+)")
+CHECK_DAYS = 7
+MAX_BLOCK = 30000
+
+
+def vtuple(v):
+    return tuple(int(x) for x in v.split("."))
+
+
+def fetch(name, timeout=5):
+    import urllib.request
+    with urllib.request.urlopen(RAW + name, timeout=timeout) as r:
+        return r.read().decode("utf-8")
+
+
+def update_block(target, force=False, dry=False, quiet=False):
+    """Replace the instruction block in `target` (default ~/.claude/CLAUDE.md) with the
+    newest one from the kit repo. Weekly throttle unless force. Returns a message or None.
+    Only the text between the START and END lines is touched; a backup is kept as <file>.bak."""
+    import time
+    stamp = Path.home() / ".claude" / "decisions" / "last_update_check"
+    if not force and stamp.is_file() and time.time() - stamp.stat().st_mtime < CHECK_DAYS * 86400:
+        return None
+    if not target.is_file():
+        return None
+    text = target.read_text(encoding="utf-8")
+    m = BLOCK_RE.search(text)
+    if not m:
+        return None   # this file does not carry the block: nothing to update
+    try:
+        remote = fetch("VERSION").strip()
+        vtuple(remote)
+    except Exception as e:   # offline, rate limited, bad answer: stay silent, retry next week
+        return None if quiet else f"update check failed: {e}"
+    try:
+        stamp.parent.mkdir(parents=True, exist_ok=True)
+        stamp.write_text(remote + "\n", encoding="utf-8")
+    except OSError:
+        pass
+    local = (VER_RE.search(m.group(0)) or [None, "0.0.0"])[1]
+    if vtuple(remote) <= vtuple(local):
+        return None if quiet else f"kit block is current ({local})"
+    try:
+        new = BLOCK_RE.search(fetch("INSTRUCTIONS.md")).group(0)
+        vm = VER_RE.search(new)
+        if not vm or vm.group(1) != remote or len(new) > MAX_BLOCK:
+            return f"kit {remote}: the new block failed the sanity check; not applied"
+        note = ""
+        try:   # first changelog section = what is new
+            sec = re.search(r"^## (\d+\.\d+\.\d+)\n(.*?)(?=^## |\Z)", fetch("CHANGELOG.md"), re.S | re.M)
+            note = " ".join(sec.group(2).split())[:300] if sec else ""
+        except Exception:
+            pass
+    except Exception as e:
+        return None if quiet else f"update failed: {e}"
+    if dry:
+        return f"would update {local} -> {remote}: {note}"
+    target.with_name(target.name + ".bak").write_text(text, encoding="utf-8")
+    target.write_text(BLOCK_RE.sub(lambda _m: new, text, count=1), encoding="utf-8")
+    return f"decision-store block updated {local} -> {remote} in {target.as_posix()} (applies from the next session): {note}"
+
+
+def cmd_update(args):
+    flags = [a for a in args if a.startswith("--")]
+    files = [a for a in args if not a.startswith("--")]
+    target = Path(files[0]) if files else Path.home() / ".claude" / "CLAUDE.md"
+    msg = update_block(target, force="--force" in flags, dry="--dry-run" in flags)
+    print(msg or "no update due (checked within the last week; use --force)")
 
 
 def cmd_find(words):
@@ -170,6 +249,8 @@ def main(argv):
     cmd, args = (argv[1] if len(argv) > 1 else ""), argv[2:]
     if cmd == "hook":
         cmd_hook()
+    elif cmd == "update":
+        cmd_update(args)
     elif cmd == "check":
         p = file_arg(args)
         bad = problems(p.read_text(encoding="utf-8"))

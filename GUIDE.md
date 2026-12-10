@@ -27,6 +27,17 @@ it and normally prefers it.
 Everything below assumes you have this repo's files on hand (clone it or
 download the ZIP).
 
+## Updates
+
+The block carries the kit version. About once a week Claude checks `VERSION` in
+this repo and, if it is newer, replaces its copy of the block and tells you in a
+sentence what changed (it refuses and asks if the new text wants anything beyond
+keeping the store). With the optional hook (Claude Code, Step 4 below) the script
+does the same check itself, at most once a week, and updates the block in
+`~/.claude/CLAUDE.md`; turn that off with the environment variable
+`DECISIONS_NO_UPDATE=1`. To update right now: ask Claude, or run
+`python3 ~/.claude/decisions/decisions.py update --force`.
+
 ---
 
 ## 1. Claude Code (terminal, IDE extensions, desktop app)

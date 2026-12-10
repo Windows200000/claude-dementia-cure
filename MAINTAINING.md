@@ -38,9 +38,14 @@ Do not fix a copy and leave the repo stale.
 5. Test the hook after changing it: `python3 hooks/decisions.py check examples/DECISIONS.example.md`.
 6. Read `git diff` against Rule 1, commit with a short message that says what and why, and push
    to `main`.
-7. Refresh the copies: replace the block between the two `====` lines in each environment's
-   instructions file (for Claude Code: `~/.claude/CLAUDE.md`) with the new one, and update the
-   header note in the local store files.
+7. Release: bump `VERSION` (patch = wording fix, minor = new or changed rule, major = layout
+   change that breaks old stores), put the same number in "Kit version" at the top of the block,
+   add a `CHANGELOG.md` entry, then tag it: `git tag vX.Y.Z` and `git push --tags`.
+8. Copies refresh themselves: Claude (about weekly) and the hook script (`decisions.py update`)
+   compare `VERSION` with the version in their copy of the block and replace it. Pushing to `main`
+   therefore reaches every installed copy: review the diff as if you were editing their instructions
+   directly, and never push half-finished text. To refresh a copy right now, run
+   `decisions.py update --force` or paste the block over the old one (also update the header note in the local store).
 
 ## What lives where (so you know where to fix things)
 

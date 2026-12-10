@@ -35,6 +35,7 @@ Fixes and improvements go there; see `MAINTAINING.md`.
 | `examples/DECISIONS.example.md` | A filled-in example store with made-up entries. |
 | `MAINTAINING.md` | How to update this public repo, and what must never go into it. |
 | `CLAUDE.md` | Short pointer for Claude Code sessions opened inside this repo. |
+| `VERSION`, `CHANGELOG.md` | The kit version and what changed. The instruction block updates itself from here. |
 | `LICENSE` | MIT. |
 
 Start with `GUIDE.md`.
