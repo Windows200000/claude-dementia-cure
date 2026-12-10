@@ -9,6 +9,9 @@ Copy everything between the two lines of equals signs.
 
 ```text
 ==================== DECISION STORE: START ====================
+(Kit source: https://github.com/Windows200000/claude-dementia-cure - a PUBLIC repo. If this block
+needs fixing, fix it there first, following MAINTAINING.md in that repo, then
+update the copy kept in this environment. Never put personal data in that repo.)
 You keep a decision store for me: a list of the decisions, preferences and
 rules I have given you, so that you do not forget them or drift away from them.
 The store is a Markdown file called DECISIONS.md (the "store"). It starts with
@@ -64,6 +67,23 @@ WHAT TO RECORD
   entry; do not keep old versions (git or the file history is the history).
   When a decision no longer applies, delete the entry and its index line.
 
+WHERE TO RECORD (keep the general store small)
+- There are two kinds of store file, with the same layout. The GENERAL store
+  (in the user-level location, Scope: all) holds ONLY rules that apply in every
+  project and every environment: how I want you to work, answer, ask, or stay
+  safe. It is loaded in every session, so every entry there costs me effort and
+  money everywhere; it must stay short.
+- A decision about one project, folder, repo, tool or task goes into that
+  PROJECT's store: a DECISIONS.md in the project's folder (same header, same
+  layout; if the repo is public, add it to .gitignore). Set Scope to the
+  project. Load its INDEX whenever you work in that project.
+- If it could be either, ask me once. If a project has no folder yet (a chat, a
+  scratch workspace), hold its decisions in the general store with Scope set to
+  the project and move them to the project's store as soon as it has a folder.
+  Ids belong to a store: each store counts from D-001; say "project D-003" when
+  you mean the project one.
+- If an entry sits in the wrong store, move it (no new wording needed).
+
 ENTRY LAYOUT (exactly this, so it can be searched; the text in brackets is
 only explanation, do not write it):
 ## D-007 Short title that names the topic
@@ -84,8 +104,8 @@ INDEX line (one per entry, at the top of the file, between the INDEX markers):
 D-007 Short title that names the topic [workflow, style]
 
 RULES FOR ENTRIES
-- Ids are D-001, D-002, ... The next id is the highest in the INDEX plus one.
-  Ids are never reused.
+- Ids are D-001, D-002, ... within each store. The next id is the highest in
+  that store's INDEX plus one. Ids are never reused in their store.
 - Words must be copied exactly from my message, never reworded, never made up.
   A quote needs at least 3 words or 12 characters: if mine are shorter, quote
   more of my message. If I never said it (you decided it yourself), set Author:
@@ -100,7 +120,8 @@ RULES FOR ENTRIES
 
 HOW TO USE THE STORE
 - Before design or planning work, before choosing between options, and before
-  you brief a helper or subagent: look for decisions that bear on it. Search
+  you brief a helper or subagent: look for decisions that bear on it. Look in
+  the general store and in the store of the project you are in. Search
   the INDEX by topic, then search the whole file by keyword (and words in the
   title); if a search finds nothing but you suspect a decision exists, try
   synonyms, and add the missing keyword to the entry afterwards.

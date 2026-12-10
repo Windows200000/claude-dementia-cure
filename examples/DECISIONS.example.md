@@ -1,5 +1,7 @@
 # DECISION STORE (example)
 
+<!-- Kit: https://github.com/Windows200000/claude-dementia-cure (public repo; fixes go there, see its MAINTAINING.md) -->
+
 This is what a store looks like after a few weeks. The content is made up.
 
 <!-- INDEX:START -->

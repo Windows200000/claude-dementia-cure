@@ -1,5 +1,7 @@
 # Guide: add the decision store everywhere you use Claude
 
+Kit home: https://github.com/Windows200000/claude-dementia-cure (public repo; fix problems there, see `MAINTAINING.md`).
+
 Short version: in every place you paste the instruction block from
 `INSTRUCTIONS.md` once. Its SETUP step makes Claude inspect what that
 environment offers (files, hooks, connectors with write access, memory,
@@ -38,12 +40,15 @@ Open (or create) `~/.claude/CLAUDE.md`. Paste the block from
 file is read at the start of every Claude Code session in every project.
 
 **Step 2: your personal store, once.**
-Copy this repo's `DECISIONS.md` to `~/.claude/DECISIONS.md`. Decisions that
-hold in all your projects (your style, your safety rules) go here.
+Copy this repo's `DECISIONS.md` to `~/.claude/DECISIONS.md`. Only decisions that
+hold in ALL your projects (your style, your safety rules) go here. This file is
+loaded in every session, so keep it short; anything about one project belongs in
+that project's own store (step 3).
 
 **Step 3: a store per project, when you want one.**
 Copy `DECISIONS.md` into the project folder. Decisions about that project go
-here. Both files are used together.
+here, not in the personal store. Claude puts each new decision in the right one
+for you. Both files are used together.
 
 The file holds your own words. If the project is a public repo, do not commit
 it: add `DECISIONS.md` to `.gitignore`. In a private repo, committing it is

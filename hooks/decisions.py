@@ -9,6 +9,7 @@
 
 The store is DECISIONS.md in the project directory ($CLAUDE_PROJECT_DIR, else the
 current directory) and, for decisions that hold in every project, ~/.claude/DECISIONS.md.
+Kit home (public repo): https://github.com/Windows200000/claude-dementia-cure
 Nothing here is required: Claude can read and edit the file by itself. The script only
 saves context (the hook) and catches slips (check, reindex).
 """

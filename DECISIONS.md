@@ -1,5 +1,7 @@
 # DECISION STORE
 
+<!-- Kit: https://github.com/Windows200000/claude-dementia-cure (public repo; fixes go there, see its MAINTAINING.md) -->
+
 My decisions, preferences and rules for Claude. One entry per decision, only
 the current ones. Claude reads the INDEX at the start of a session and opens an
 entry in full before acting on it (a title only says "maybe relevant").
