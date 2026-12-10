@@ -36,21 +36,16 @@ Start with `GUIDE.md`.
 
 ## One format, no database, no copy and paste
 
-The store is a single Markdown file, and Claude keeps it itself:
+The store is a single Markdown file. You paste the instruction block once per
+place. Its setup step makes Claude look at what that place offers (files,
+hooks, connectors with write access, its own memory, past-chat search, output
+files), choose the most persistent way that needs nothing from you, set it up,
+and tell you which one it chose. In every case it restates the index at the
+start of each turn's thinking, so the store stays in view in a long chat.
 
-- Where Claude can write files (Claude Code, Claude Desktop with a filesystem
-  extension) it edits `DECISIONS.md` directly.
-- Where a connector with write access exists (Drive, GitHub, Notion) the file
-  lives there and Claude reads and writes it.
-- In plain claude.ai chats it outputs the updated file whenever it changes,
-  saves each entry to its own memory, and reloads from memory and past chats
-  in a new chat.
-- In every case it restates the index at the start of each turn's thinking, so
-  the store stays in view in a long chat.
-
-You paste the instruction block once per place. You never paste decisions.
-Where claude.ai has no way to carry them into a new chat (no connector, memory
-off, no past-chat search) it says so; `GUIDE.md` lists those cases.
+`GUIDE.md` has suggested recipes per environment as a head start for difficult
+cases (mainly claude.ai chats). Where an environment cannot carry decisions
+into a new chat without you, Claude says so and `GUIDE.md` lists those cases.
 
 ## Licence
 

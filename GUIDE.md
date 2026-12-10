@@ -1,11 +1,20 @@
 # Guide: add the decision store everywhere you use Claude
 
-Short version: you do a one-time setup per place (paste the instruction block
-from `INSTRUCTIONS.md`, and in claude.ai connect one connector). After that
-Claude keeps the store itself. You never copy, paste or upload entries: if
-that is ever needed, the setup is incomplete.
+Short version: in every place you paste the instruction block from
+`INSTRUCTIONS.md` once. Its SETUP step makes Claude inspect what that
+environment offers (files, hooks, connectors with write access, memory,
+past-chat search, output files), pick the most persistent hands-free way to
+keep the store and reload it in new sessions, set it up, and tell you which
+way it chose. You never copy, paste or upload entries: if that is ever needed,
+the setup is incomplete.
 
-| Where you use Claude | Where the store lives | Carries into new chats by | One-time setup |
+**The recipes below are light suggestions, not the main path.** Claude decides
+for itself. Use them to give it a head start, or to check its choice in a
+difficult environment (for example claude.ai, where files do not carry between
+chats). If you connect a connector with write access first, Claude will find
+it and normally prefers it.
+
+| Where you use Claude | Typical choice Claude makes | Carries into new chats by | One-time setup |
 | --- | --- | --- | --- |
 | Claude Code (terminal, IDE, desktop app) | `~/.claude/DECISIONS.md` and a project `DECISIONS.md`, written by Claude | the file | block in `~/.claude/CLAUDE.md` |
 | Claude Code in the cloud (claude.ai/code, phone) | `DECISIONS.md` in the repo | the file (commit it, private repos only) | block in the repo's `CLAUDE.md` |
