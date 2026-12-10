@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.claude/decisions/decisions.py\" hook",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
