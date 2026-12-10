@@ -1,4 +1,4 @@
-# DECISIONS (example)
+# DECISION STORE (example)
 
 This is what a store looks like after a few weeks. The content is made up.
 

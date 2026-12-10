@@ -1,17 +1,17 @@
 # Guide: add the decision store everywhere you use Claude
 
-Short version: you keep one file, `DECISIONS.md`. In every place you use
-Claude you do two things: give Claude the instruction block from
-`INSTRUCTIONS.md`, and make the file visible to it. How you make it visible
-depends on the place.
+Short version: you do a one-time setup per place (paste the instruction block
+from `INSTRUCTIONS.md`, and in claude.ai connect one connector). After that
+Claude keeps the store itself. You never copy, paste or upload entries: if
+that is ever needed, the setup is incomplete.
 
-| Where you use Claude | Claude can write the file? | Where the file lives | Block goes in |
+| Where you use Claude | Where the store lives | Carries into new chats by | One-time setup |
 | --- | --- | --- | --- |
-| Claude Code (terminal, IDE, desktop app) | yes | `~/.claude/DECISIONS.md` (all projects) and `DECISIONS.md` in a project | `~/.claude/CLAUDE.md` |
-| Claude Code in the cloud (claude.ai/code, phone) | yes, inside the repo | `DECISIONS.md` in the repo | the repo's `CLAUDE.md` |
-| claude.ai Project | no | uploaded to the Project knowledge | Project instructions |
-| claude.ai plain chat | no | pasted or attached at the start | Settings, Instructions for Claude |
-| claude.ai memory | no | not a store, only a reminder | "remember this" |
+| Claude Code (terminal, IDE, desktop app) | `~/.claude/DECISIONS.md` and a project `DECISIONS.md`, written by Claude | the file | block in `~/.claude/CLAUDE.md` |
+| Claude Code in the cloud (claude.ai/code, phone) | `DECISIONS.md` in the repo | the file (commit it, private repos only) | block in the repo's `CLAUDE.md` |
+| Claude Desktop with a filesystem extension | a local `DECISIONS.md`, written by Claude | the file | block in Settings + the extension |
+| claude.ai (web, desktop, phone) with a write connector | `DECISIONS.md` in Drive, GitHub or Notion, written by Claude | the connector | block + connect once |
+| claude.ai without a write connector | output file `DECISIONS.md` each time it changes, plus memory lines | memory, and past-chat search | block + memory on |
 
 Everything below assumes you have this repo's files on hand (clone it or
 download the ZIP).
@@ -83,66 +83,76 @@ whole file at the start. It costs more context the bigger the file gets.
 
 ---
 
-## 2. claude.ai Projects
+## 2. claude.ai (web, desktop app, phone): chats and Projects
 
-A Project cannot be written to by Claude, so you are the courier for new
-entries. That is a copy and paste, nothing more.
+What claude.ai offers, from Anthropic's help pages (see "What the research
+found" below): Claude can create files in a sandbox, it keeps its own memory
+(on by default), it can search your past chats (paid plans), and connectors
+let it read and sometimes write Drive, GitHub, Notion and other services. It
+is **not** documented that Claude can edit a Project's knowledge files, or that
+a file it created in one chat can be opened in another. So the store is carried
+by a connector or by memory, not by Project knowledge.
 
-1. Create the Project (or open it) and open its instructions.
-2. Paste the block from `INSTRUCTIONS.md` into the instructions.
-3. Upload your `DECISIONS.md` as a Project knowledge file. Use a store
-   dedicated to this Project, or your personal one, or both.
-4. Work as usual. When you state a preference, Claude answers and then ends
-   with **Decision to save**: a complete entry and an index line.
-5. Paste them into your `DECISIONS.md` on your computer (add the entry at the
-   bottom, the index line in the index), then replace the file in the
-   Project knowledge (remove the old upload, add the new one). Do it when
-   you have a few, not after every message. Until you do, say the new
-   decisions again at the start of a later chat, or paste the new entries into
-   it, since the Project cannot see them yet.
+**One-time setup, same in plain chats and Projects:**
 
-If the file is large, Claude may only see parts of it. Keep the INDEX at the
-top and the file lean (see "Keeping it healthy").
+1. Paste the block from `INSTRUCTIONS.md`: for all chats in Settings, Your
+   Claude (Instructions for Claude / personal preferences); for one Project in
+   its instructions. If the full block does not fit, use the short version.
+2. Settings, Your Claude: turn memory on, and "Search and reference chats" on
+   if your plan has it.
+3. Best option, connect a connector with write access once (Settings,
+   Connectors): Google Drive, GitHub, Notion, or your own remote MCP server.
+   Check on its directory page that it lists write actions. The store then
+   sits in a `DECISIONS.md` document there, Claude reads it at the start of a
+   chat and writes it when a decision changes. Allow its write tool without
+   asking each time, if your plan lets you (otherwise you get one approval
+   click per write, which is the only interaction left).
+4. Check: tell Claude "from now on, always answer in short sentences", then
+   open a brand-new chat and ask "which decisions do you know about?".
 
----
+**What happens in a chat:**
 
-## 3. claude.ai plain chat (and the phone and desktop apps)
+- At the start of its thinking on every turn, Claude restates the index and
+  the relevant entries, so the store cannot fall out of context.
+- With a connector: it writes the store there.
+- Without one: whenever a decision changes it outputs the complete updated
+  `DECISIONS.md` as a file (you can ignore it) and saves a one-line entry with
+  your exact words to its memory. In a new chat it reads memory and searches
+  your past chats for the latest "DECISION STORE" file, and rebuilds the
+  store.
 
-1. Open Settings, then Your Claude, then Instructions for Claude, and paste
-   the full block from `INSTRUCTIONS.md`. If it does not fit, use the short
-   version from the same file. This applies to all your chats (not to Claude
-   Code).
-2. Start a chat where decisions matter by attaching or pasting your
-   `DECISIONS.md`. For a long file, paste just the INDEX and say "ask me for
-   an entry when you need it".
-3. When Claude ends an answer with **Decision to save**, copy the entry and the
-   index line into your `DECISIONS.md`, kept somewhere you can reach from
-   every device (a notes app, a cloud drive, a private repo).
+**Honest limits.**
 
-In a chat nothing is saved by Claude itself. The decision only counts after
-you paste it into your file.
-
----
-
-## 4. claude.ai memory
-
-Memory is something claude.ai maintains on its own, as summaries. It does not
-keep your exact words and you do not control its wording, so it cannot be the
-decision store. It is useful as a reminder to use the store:
-
-1. Make sure memory is on (Settings, Your Claude).
-2. In a chat, say: "Remember: my decisions live in a DECISIONS.md file. If I
-   have not shown it, ask me to paste it. Never contradict a decision in it
-   without asking me. When you cannot write files, end your answer with a
-   'Decision to save' block I can paste into it."
-3. Check or delete what it keeps under Settings, Your Claude, Manage.
-
-Projects have their own memory, so say it once inside each Project, too.
-Memory availability depends on your plan.
+- Memory is managed by claude.ai. Anthropic does not say it keeps wording
+  letter for letter, and Claude may not always save a line when asked. Test
+  once (step 4). A connector is the reliable route for exact words.
+- Past-chat search is retrieval, not a guarantee, and exists on paid plans
+  only. Incognito chats are left out of it, and so is a chat started with
+  memory off.
+- Memory in a Project is separate from memory outside it: decisions made in a
+  Project stay in that Project's memory. For decisions that hold everywhere,
+  use the connector store (one store for all chats and Projects).
+- **Without a write connector, memory off, and no past-chat search** (for
+  example the free plan with memory switched off, or incognito chats), claude.ai
+  cannot carry decisions into a new chat without you. The closest option: it
+  still restates the store every turn and outputs the file within the chat, and
+  you can attach that file to later chats. Connect a connector to avoid this.
 
 ---
 
-## 5. Other ways to reach Claude
+## 3. Claude Desktop with a filesystem extension
+
+Claude Desktop can run local MCP servers and extensions (Settings,
+Extensions; the official Filesystem server lets Claude read and write the
+folders you allow). Install it once, allow one folder, put `DECISIONS.md` in
+it, and paste the block into Settings, Your Claude. Claude then writes the
+file itself, in chats on this computer. The phone app cannot use that folder;
+use a connector (section 2) for the phone, or a store that all your devices
+can reach.
+
+---
+
+## 4. Other ways to reach Claude
 
 - **Claude Agent SDK**: it loads CLAUDE.md files by default, so the setup of
   section 1 works there.
@@ -167,7 +177,35 @@ Memory availability depends on your plan.
   this way" is. If Claude records a one-off by mistake, delete the entry.
 - **If Claude seems to ignore the store**, ask: "Which decisions in
   DECISIONS.md bear on this?" It should name and open them. If it cannot see
-  the file, the setup for that place is missing (section 1 to 4).
+  the file, the setup for that place is missing (sections 1 to 3).
 - **What Claude cannot guarantee.** CLAUDE.md and instructions are context, not
   enforcement: Claude follows them well but not with certainty. For a rule that
   must never be broken, also use Claude Code's permission settings or a hook.
+
+---
+
+## What the research found (checked 10.12.2026)
+
+- Memory: [Anthropic help, chat search and memory](https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context):
+  Claude saves memory as individual topics while you chat, on its own or when
+  you say "remember this"; it can be told to change or forget items; each
+  Project has its own memory. It does not say wording is kept exactly.
+- Past chats: same page: Claude can search earlier chats (paid plans, web,
+  desktop, mobile); the search shows as a tool call; incognito is excluded.
+- Files: [create and edit files](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude):
+  Claude gets a sandbox and can create files, which you download or save to
+  Drive "throughout your conversation". Nothing says they are readable in a
+  later chat. Project files are readable by that sandbox; nothing says Claude
+  can edit knowledge files.
+- Connectors: [connectors help](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities):
+  available on web, desktop and mobile; Drive write access is implied; each
+  connector's directory page lists its read and write actions. Custom remote
+  MCP connectors work on all plans (Free: one). Third-party reports say the
+  GitHub connector can write; one reports 403 failures. Treat that as
+  unverified.
+- Local files: [desktop extensions](https://www.anthropic.com/engineering/desktop-extensions)
+  and the MCP Filesystem server give Claude Desktop write access to chosen
+  folders.
+- Unverified by me: whether instructions can force memory to hold exact
+  words, and whether the "new Projects" beta (which collects "the files you
+  add and the files Claude produces") makes created files readable later.

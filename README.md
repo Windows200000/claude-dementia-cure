@@ -26,7 +26,7 @@ Markdown file that works everywhere you use Claude.
 | --- | --- |
 | `INSTRUCTIONS.md` | The one instruction block to paste everywhere, plus a short version for small text boxes. |
 | `DECISIONS.md` | The empty store: the file Claude reads and writes (an index of titles, then the entries). |
-| `GUIDE.md` | Step by step: how to set it up in Claude Code, claude.ai Projects, plain chat, and claude.ai memory. |
+| `GUIDE.md` | One-time setup per place: Claude Code, Claude Desktop, claude.ai chats and Projects, and what the research found about memory, past chats and connectors. |
 | `hooks/decisions.py` | Optional helper (Python 3 only): prints the index at session start for Claude Code, checks the file, rebuilds the index, searches. |
 | `claude-code/settings.hook.json` | Optional snippet for the Claude Code SessionStart hook. |
 | `examples/DECISIONS.example.md` | A filled-in example store with made-up entries. |
@@ -34,11 +34,23 @@ Markdown file that works everywhere you use Claude.
 
 Start with `GUIDE.md`.
 
-## One format, no database
+## One format, no database, no copy and paste
 
-The store is a single Markdown file. Claude Code reads and edits it directly.
-In claude.ai Projects it is a knowledge file. In a plain chat you paste it in,
-and Claude hands you each new entry to paste back. Nothing else is needed.
+The store is a single Markdown file, and Claude keeps it itself:
+
+- Where Claude can write files (Claude Code, Claude Desktop with a filesystem
+  extension) it edits `DECISIONS.md` directly.
+- Where a connector with write access exists (Drive, GitHub, Notion) the file
+  lives there and Claude reads and writes it.
+- In plain claude.ai chats it outputs the updated file whenever it changes,
+  saves each entry to its own memory, and reloads from memory and past chats
+  in a new chat.
+- In every case it restates the index at the start of each turn's thinking, so
+  the store stays in view in a long chat.
+
+You paste the instruction block once per place. You never paste decisions.
+Where claude.ai has no way to carry them into a new chat (no connector, memory
+off, no past-chat search) it says so; `GUIDE.md` lists those cases.
 
 ## Licence
 

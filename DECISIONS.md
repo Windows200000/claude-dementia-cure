@@ -1,4 +1,4 @@
-# DECISIONS
+# DECISION STORE
 
 My decisions, preferences and rules for Claude. One entry per decision, only
 the current ones. Claude reads the INDEX at the start of a session and opens an

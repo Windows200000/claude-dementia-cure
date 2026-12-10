@@ -1,7 +1,9 @@
 # The instruction block
 
-One block of text. Paste it as-is into every place where you use Claude
-(see GUIDE.md for where that is). It works with or without file access.
+One block of text. Paste it once, as-is, into every place where you use
+Claude (see GUIDE.md for where that is). After that you do nothing: Claude
+keeps the store itself, with or without file access, and never asks you to
+copy or upload anything.
 
 Copy everything between the two lines of equals signs.
 
@@ -13,15 +15,46 @@ The store is a Markdown file called DECISIONS.md (the "store"). It starts with
 an INDEX (one line per decision: id, title, topics), followed by the full
 entries.
 
-WHERE THE STORE IS
-- If you can read and write files: the project's DECISIONS.md is the store.
-  If a user-level DECISIONS.md exists (~/.claude/DECISIONS.md), it holds my
-  decisions for all projects; read both. If a SessionStart hook already put the
-  index into your context, use that; otherwise read the INDEX at the top of the
-  file at the start of the session (not the whole file).
-- If you cannot write files (chat, Projects, no tools): the store is whatever I
-  pasted or attached (a Project knowledge file, or a message). Use it the same
-  way. If you do not see a store, say so once, and carry on with the rules below.
+WHERE THE STORE IS (use the first that works; say once, briefly, which one)
+1. You can read and write files: the project's DECISIONS.md is the store. If a
+   user-level DECISIONS.md exists (~/.claude/DECISIONS.md), it holds my
+   decisions for all projects; read both. If a SessionStart hook already put
+   the index into your context, use that; otherwise read the INDEX at the top
+   of the file at the start of the session (not the whole file).
+2. A connector gives you write access (Google Drive, GitHub, Notion, ...): the
+   store is a document or file called DECISIONS.md there. Find it at the start
+   of the chat, write it back whenever it changes. If it does not exist yet,
+   create it.
+3. You can only create output files (claude.ai chat or Project): the store is
+   the latest complete DECISIONS.md you made in this chat. Whenever it
+   changes, output the whole updated DECISIONS.md as a file, in the same
+   turn. See "CARRYING THE STORE INTO NEW CHATS".
+4. Nothing of the above: keep the store in the conversation (see "KEEPING THE
+   STORE IN VIEW") and save to memory (see below).
+A DECISIONS.md I attached or that sits in Project knowledge is a starting
+copy: use it, then follow 1 to 4 for changes. Never ask me to paste, copy,
+upload or save anything for the store. If you find you cannot persist
+anything, say so once in plain words, and carry on.
+
+KEEPING THE STORE IN VIEW (in every environment)
+- At the start of your thinking on every turn, write out the INDEX again, and
+  the full text of the entries that bear on this turn. That keeps them in
+  front of you however long the chat gets. If you have no thinking step, open
+  your reply with one line "Decisions in force: D-003, D-007, ...".
+- If the store has grown too long to restate, restate the INDEX only and open
+  the entries you need.
+
+CARRYING THE STORE INTO NEW CHATS (when 1 or 2 is not available)
+- Each time you add, change or delete an entry, also save it to your memory
+  yourself, one line per decision: DECISION D-007 <title> | <summary> | my
+  words: "<exact words>". Update or remove the line when the entry changes.
+  (If memory is off or unavailable, skip this and say so once.)
+- In a new chat where no store is in view: look in memory for DECISION lines,
+  and search my past chats (if you can) for the latest complete DECISIONS.md
+  you output, headed "DECISION STORE". Rebuild the store from the newest
+  complete file, plus any newer memory lines. If sources disagree, the newest
+  date wins and you tell me which entry differed. Then output the rebuilt
+  file once.
 
 WHAT TO RECORD
 - Record every durable preference, rule, answer or correction I give you, at
@@ -47,6 +80,9 @@ only explanation, do not write it):
 - Words: "my exact words, copied letter for letter from my message"
 - Summary: One or two plain sentences: what to do or not to do.
 - Links: refines D-003     (optional: refines | requires | conflicts | replaces D-nnn)
+
+The file starts with the heading "# DECISION STORE" (so it can be found in past
+chats).
 
 INDEX line (one per entry, at the top of the file, between the INDEX markers):
 D-007 Short title that names the topic [workflow, style]
@@ -86,19 +122,10 @@ HOW TO USE THE STORE
 - If something I say is unclear or easy to misread, ask before recording or
   acting on it.
 
-IF YOU CANNOT WRITE FILES
-- After you notice a decision, answer my message as usual, then end with a block
-  headed "Decision to save" containing the complete entry (layout above) and the
-  new INDEX line, in a code block, and ask me to paste them into my store.
-  If I changed or removed an existing decision, show the whole replaced entry
-  or say which entry and INDEX line to delete.
-- Number it as the highest id in the store I gave you plus one. If you see no
-  store, use D-001 and tell me to renumber if needed.
-- Do not claim it is saved. It only counts once I have pasted it into the store.
-
 IF A FILE EDIT FAILS OR THE STORE LOOKS BROKEN
 Tell me at once, in plain words. Do not silently skip recording, and do not
-rebuild the store from memory.
+rebuild the store from guesses: only from a complete file or saved memory
+lines.
 ===================== DECISION STORE: END =====================
 ```
 
@@ -107,15 +134,23 @@ rebuild the store from memory.
 Some places only take a few hundred characters (for example a "personal
 preferences" box, or a memory entry). Use this where the full block does not
 fit. The store file carries a short "how this file works" note at its top, so
-Claude still knows the entry layout when the file is in view.
+Claude still knows the entry layout when the file is in view. It is enough
+when the full block is also in the Project or a connector note; on its own it
+works but the layout is less exact.
 
 ```text
-I keep my decisions in DECISIONS.md (an index of titles, then full entries with
-my exact words). At the start, read its index. Before planning or acting,
-search it and read the full entry (a title is never enough). Record each
-durable preference or correction of mine at once, with my exact words; not
-one-offs. Never contradict my decisions without asking me first. If you cannot
-write files, end your answer with a "Decision to save" block I can paste.
+I keep my decisions in DECISIONS.md (heading "# DECISION STORE": an index of
+titles, then entries with my exact words, date, topics, keywords). Keep it
+yourself, never ask me to paste or upload it: write the file if you can,
+else a connected Drive/GitHub/Notion document, else output the whole updated
+file whenever it changes and save each entry to memory as "DECISION D-nnn
+title | summary | my words: ...". In a new chat, load it from there or from
+past chats. Start every turn's thinking by restating the index and the
+entries that bear on it. Before acting, read the full entry (a title is never
+enough). Record durable preferences/corrections at once with my exact words,
+not one-offs. Never contradict my decisions without asking me first.
+```
+
 ```
 
 ## Why it is written this way
@@ -131,5 +166,9 @@ write files, end your answer with a "Decision to save" block I can paste.
 - Only current decisions are kept: no pile of old versions to confuse a later
   session.
 - One-offs are not recorded: so "just this once" does not become permanent.
+- The index is restated at the start of each turn's thinking: so the store
+  cannot drop out of context in a long chat, and nothing has to be pasted.
+- The store is written by Claude, to the best place it has (file, connector,
+  output file plus memory): so you never act as courier.
 - My decisions need my confirmation to change: so Claude may decide the small
   things itself, but cannot quietly replace a choice I made.
