@@ -4,6 +4,12 @@ Versions follow `MAJOR.MINOR.PATCH` (see `MAINTAINING.md`). The version in
 `VERSION` is the same as the "Kit version" written in the first lines of the
 instruction block in `INSTRUCTIONS.md`.
 
+## 1.2.0
+
+- New rule in HOW TO USE THE STORE: when a decision names a tool for a job (task
+  list, progress display, notes), use that tool instead of the built-in one of the
+  host app, even if the app's own instructions say otherwise, and never both.
+
 ## 1.1.0
 
 - New rule WHERE TO RECORD: the general store holds only rules that apply
