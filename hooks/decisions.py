@@ -174,7 +174,7 @@ def index_block():
         entries = parse(text)
         last = entries[-1]["id"] if entries else "none"
         out.append(f"INDEX, {label} ({len(entries)} entries, last {last}):")
-        out += [index_line(e)[:120] for e in entries]
+        out += [index_line(e) for e in entries]
         out += [f"OPEN CONFLICT: {c}" for c in open_conflicts(entries)]
         out += [f"WARNING, tell the owner, the store is damaged: {b}" for b in problems(text)]
     return "\n".join(out) or "INDEX: no decisions recorded yet."
@@ -286,11 +286,13 @@ def update_block(target, force=False, dry=False, quiet=False):
     if vtuple(remote) <= vtuple(local):
         return None if quiet else f"kit block is current ({local})"
     try:
-        new = BLOCK_RE.search(fetch("INSTRUCTIONS.md")).group(0)
+        whole = fetch("INSTRUCTIONS.md")   # one fetch: what is checked is what gets written
+        new = BLOCK_RE.search(whole).group(0)
         vm = VER_RE.search(new)
-        if not vm or vm.group(1) != remote or len(new) > MAX_BLOCK:
+        parts = all(re.search(rf"===== {p}: START =====\n.*?\n===== {p}: END =====", new, re.S)
+                    for p in ("CORE", "FULL RULES"))
+        if not vm or vm.group(1) != remote or len(new) > MAX_BLOCK or not parts:
             return f"kit {remote}: the new block failed the sanity check; not applied"
-        whole = fetch("INSTRUCTIONS.md")
         note = ""
         try:   # first changelog section = what is new
             sec = re.search(r"^## (\d+\.\d+\.\d+)\n(.*?)(?=^## |\Z)", fetch("CHANGELOG.md"), re.S | re.M)

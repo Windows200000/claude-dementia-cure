@@ -104,7 +104,65 @@ class Server(Base):
         after = self.store.read_text(encoding="utf-8")
         self.assertNotIn("## D-001", after)
         self.assertIn("## D-006 Commit messages: German", after)   # the commented example survives
+        first = "write commit messages in German in the docs"
+        self.assertIn(f'- Words: "{first}" / "yes, German in the docs from now on"', after)
         self.assertEqual(self.script("check", str(self.store)).returncode, 0, after)
+        self.assertIn("Removed", text)
+        self.assertIn("## D-001", text)   # the removed entry in full, with its words
+        self.assertIn("English", text)
+        # both quotes still count as stored
+        again = self.tool(**dict(args, judged=[{"id": i, "verdict": "fits"} for i in re.findall(r"D-00[2-6]", after)],
+                                 message=f"Please {first}. yes, German in the docs from now on.", title="Docs commits"))[0]
+        self.assertNotIn("not stored yet", again)
+
+    def fill(self, count):
+        many = "".join(f"\n## D-{i:03d} Made-up zebra entry number {i}\n- Date: 2026-01-01\n- Author: assistant\n"
+                       f"- Scope: all\n- Status: active\n- Topics: style\n- Keywords: zebra, stripes\n- Summary: none.\n"
+                       for i in range(10, 10 + count))
+        self.store.write_text(self.store.read_text(encoding="utf-8") + many, encoding="utf-8")
+        self.assertEqual(self.script("reindex", str(self.store)).returncode, 0)
+
+    def test_sixth_related_entry(self):
+        self.fill(7)
+        args = dict(action="record", store="project", title="Zebra look", scope="shop", topics="style",
+                    keywords="zebra, stripes", summary="Stripes.", author="assistant")
+        text = self.tool(**args)[0]
+        self.assertIn("[project D-014]", text)
+        self.assertNotIn("[project D-015]", text)
+        self.assertIn("project D-015 Made-up zebra entry number 15", text)
+        judged = [{"id": i, "verdict": "fits"} for i in re.findall(r"\[project (D-\d+)\]", text)]
+        text, failed = self.tool(judged=judged, **args)
+        self.assertTrue(failed)
+        self.assertIn("[project D-016]", text)
+
+    def test_settle_several(self):
+        self.fill(2)
+        link = "- Links: conflicts D-010, D-011"
+        self.store.write_text(self.store.read_text(encoding="utf-8").rstrip() +
+                              "\n\n## D-020 Zebra colour now\n- Date: 2026-02-01\n- Author: assistant\n- Scope: all\n"
+                              "- Status: proposed\n- Topics: style\n- Keywords: zebra\n- Summary: red.\n" + link + "\n", encoding="utf-8")
+        self.script("reindex", str(self.store))
+        before = self.store.read_text(encoding="utf-8")
+        answer = dict(action="settle", id="D-020", words="use the red zebra only")
+        for bad in (dict(keep="both", summary="Red.", old_summary="Old."), dict(keep="old", summary="Old stays."),
+                    dict(keep="new", summary="Red.", old_summary="Old.")):
+            self.assertTrue(self.tool(**answer, **bad)[1], bad)
+        self.assertEqual(self.store.read_text(encoding="utf-8"), before)
+        text, failed = self.tool(**answer, keep="new", summary="Red.")
+        self.assertFalse(failed, text)
+        self.assertIn("[project D-010]", text)
+        self.assertIn("[project D-011]", text)
+        after = self.store.read_text(encoding="utf-8")
+        self.assertNotIn("## D-010", after)
+        self.assertNotIn("## D-011", after)
+        self.assertIn('- Words: "use the red zebra only"', after)
+
+    def test_index_not_cut(self):
+        self.fill(1)
+        long = "Made-up zebra entry number 10 " + "very " * 30 + "long end"
+        self.store.write_text(self.store.read_text(encoding="utf-8").replace("Made-up zebra entry number 10", long),
+                              encoding="utf-8")
+        self.assertIn("long end", self.tool(action="index")[0])
 
     def test_record_refuses(self):
         base = dict(action="record", store="general", title="Tone", scope="all", topics="style", keywords="tone",
@@ -120,13 +178,13 @@ class Server(Base):
 
 
 class Update(Base):
-    def update(self, block):
+    def update(self, block, edit=lambda t: t):
         self.env.pop("DECISIONS_NO_UPDATE")
         raw = self.tmp / "raw"
         raw.mkdir()
         (raw / "VERSION").write_text("9.0.0\n")
         newer = (KIT / "INSTRUCTIONS.md").read_text(encoding="utf-8")
-        (raw / "INSTRUCTIONS.md").write_text(re.sub(r"Kit version: [\d.]+\.", "Kit version: 9.0.0.", newer))
+        (raw / "INSTRUCTIONS.md").write_text(edit(re.sub(r"Kit version: [\d.]+\.", "Kit version: 9.0.0.", newer)))
         (raw / "CHANGELOG.md").write_text("## 9.0.0\n\n- made up\n")
         self.env["DECISIONS_KIT_RAW"] = raw.as_uri() + "/"
         installed = self.tmp / "installed"
@@ -149,6 +207,12 @@ class Update(Base):
         self.assertEqual(text, "before\n" + SHORT.replace("0.9.0", "9.0.0") + "\nafter\n")
         self.assertIn("9.0.0", (self.tmp / "installed" / "INSTRUCTIONS.md").read_text())
         self.assertNotIn("decisions_mcp.py", files)   # text only, never code
+
+    def test_block_without_parts_refused(self):
+        out, text, _ = self.update(SHORT, lambda t: t.replace("===== FULL RULES: END =====", ""))
+        self.assertIn("sanity check", out)
+        self.assertEqual(text, "before\n" + SHORT + "\nafter\n")
+        self.assertEqual((self.tmp / "installed" / "INSTRUCTIONS.md").read_text(), "old text")
 
     def test_split_copy_left_alone(self):
         split = BLOCK.split("===== FULL RULES: START")[0] + "===================== DECISION STORE: END ====================="

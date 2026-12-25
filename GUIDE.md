@@ -84,9 +84,9 @@ nothing in a folder without a store. Claude Code allows at most 10,000
 characters from a hook; with a longer index the script cuts the list and says
 so (that is roughly 150 to 200 decisions; then trim the store or split it).
 
-**Instead of the long block: the MCP server.** Claude sets this up by itself on
-a first setup, or when you ask ("set up the decision store's MCP server"); an
-update of the block never installs it.
+**Instead of the long block: the MCP server.** Claude sets this up by itself only
+when no store exists yet; with an existing store only when you ask ("set up the
+decision store's MCP server"). An update of the block never installs it.
 
 1. `decisions.py`, `decisions_mcp.py` and `INSTRUCTIONS.md` go into
    `~/.claude/decisions/`.

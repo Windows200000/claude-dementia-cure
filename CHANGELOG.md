@@ -7,8 +7,10 @@ instruction block in `INSTRUCTIONS.md`.
 ## 1.4.0
 
 - A local MCP server (`hooks/decisions_mcp.py`, one tool): Claude Code and Claude
-  Desktop can use it, set up on a first setup or when you ask. An update never
-  installs or runs code.
+  Desktop can use it, set up by itself only when no store exists yet, else when you
+  ask. An update never installs or runs code.
+- Settling a conflict keeps the original words beside your answer and lists what
+  it removed.
 - The block is now a short CORE plus FULL RULES. Without a server nothing else
   changes; the second part may be kept in its own file.
 

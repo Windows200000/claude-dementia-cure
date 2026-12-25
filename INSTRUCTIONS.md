@@ -76,7 +76,8 @@ as "DECISION D-007 <title> | <summary> | my words: "<exact words>"". In a new
 chat, rebuild from the newest complete file plus newer memory lines (a newer
 line of the same id wins; two entries that contradict each other are a
 conflict, see below).
-MCP server (only on a first setup, or when I ask): if you can run local MCP
+MCP server: set it up by yourself only if no store exists yet; if one does
+(method written down or not), only when I ask. Where you can run local MCP
 servers and Python (Claude Code, Claude Desktop), download from the kit source
 hooks/decisions.py, hooks/decisions_mcp.py and INSTRUCTIONS.md into
 ~/.claude/decisions/, register the server for all projects (Claude Code:
@@ -133,6 +134,7 @@ only explanation, do not write it):
 - Topics: workflow, style  (1-3 short words; reuse the existing ones, keep the total low; "all" if it applies to everything)
 - Keywords: tests, ci      (words I or you might later search for)
 - Words: "my exact words, copied letter for letter from my message"
+                           (conflict settled: "first words" / "my answer")
 - Summary: One or two plain sentences: what to do or not to do.
 - Links: refines D-003     (optional: refines | requires | conflicts | replaces D-nnn)
 
