@@ -2,7 +2,7 @@
 """Helper for a DECISIONS.md decision store (Python 3.8+, standard library only).
 
   decisions.py hook             print the index for a Claude Code SessionStart hook
-  decisions.py check [FILE]     check the layout; exit 1 and list the problems if broken
+  decisions.py check [FILE]     check layout and open conflicts, exit 1 and list them; long titles are notes
   decisions.py reindex [FILE]   rewrite the INDEX block from the entries
   decisions.py find KEYWORD...  full entries matching keywords/topics first, then text hits
   decisions.py show D-007       one entry in full
@@ -27,16 +27,17 @@ COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 HEAD_RE = re.compile(r"^## (D-\d+) (.+?)\s*$")
 FIELD_RE = re.compile(r"^- ([A-Za-z]+): ?(.*)$")
 CAP = 9000   # Claude Code cuts hook output at 10,000 characters
+LONG_TITLE = 60
 REQUIRED = ["Date", "Author", "Scope", "Status", "Topics", "Keywords", "Summary"]
 
 PREFACE = (
     "[Decision store ({where}): the owner's standing decisions, as id, title and [topics]. "
-    "A title only says whether an entry may be relevant, never what to do. Before design or "
-    "planning work, before choosing between options and before briefing a subagent, look for "
-    "entries that bear on it (`python3 {script} find KEYWORD...` or open {path}) and read each "
-    "in full before acting; give subagents the full entries, they do not see this list. "
+    "A title only says whether an entry may be relevant, never what to do. Once you know the "
+    "area you work on, read its entries in full (`python3 {script} find KEYWORD...` or open "
+    "{path}); give subagents the full entries with the owner's words, they do not see this list. "
     "Record every new durable preference, rule, answer or correction of the owner at once, "
-    "with their exact words (not one-offs). Never contradict an owner decision without asking.]"
+    "with their exact words (not one-offs). A conflict with an entry, a \"maybe\" included, is "
+    "never simply accepted: ask the owner with both quotes and dates.]"
 )
 
 
@@ -79,6 +80,21 @@ def current_index(text):
     return [ln for ln in m.group(2).splitlines() if ln.strip()] if m else None
 
 
+def open_conflicts(entries):
+    """A "Links: conflicts D-nnn" stays on an entry until the owner has settled it."""
+    out = []
+    for e in entries:
+        for found in re.findall(r"conflicts\s+(D-\d+(?:\s*,\s*D-\d+)*)", e["fields"].get("Links", ""), re.I):
+            out.append(f"{e['id']}: open conflict with {found}: ask the owner with both quotes and dates, then settle both")
+    return out
+
+
+def notes(entries):
+    """Advice only: never fails a check, so older stores stay valid."""
+    return [f"{e['id']}: note: long title ({len(e['title'])} characters): a few words on where it is relevant"
+            for e in entries if len(e["title"]) > LONG_TITLE]
+
+
 def problems(text):
     out, entries = [], parse(text)
     idx = current_index(text)
@@ -98,8 +114,10 @@ def problems(text):
             out.append(f"{who}: an owner entry needs the exact Words")
         if words and f.get("Author") == "owner" and len(words) < 12 and len(words.split()) < 3:
             out.append(f"{who}: Words too short (need 3 words or 12 characters): quote more")
-        if re.match(r"expired", f.get("Status", ""), re.I):
-            out.append(f"{who}: expired entries are deleted, not kept")
+        if re.match(r"(expired|outdated|overtaken|replaced|superseded)\b", f.get("Status", ""), re.I):
+            out.append(f"{who}: outdated or overtaken entries are deleted, not kept")
+        if f.get("Status", "").lower().startswith("maybe") != e["title"].lower().endswith("(maybe)"):
+            out.append(f"{who}: a maybe has both 'Status: maybe' and a title ending '(maybe)'")
     if idx is not None and idx != [index_line(e) for e in entries]:
         out.append("INDEX is out of step with the entries (run: decisions.py reindex)")
     return out
@@ -126,6 +144,7 @@ def cmd_hook():
         out.append(PREFACE.format(where=label, script=script, path=path.as_posix()))
         if bad:   # fail fast: the owner and Claude both see the damage
             out.append(f"[WARNING: {path.as_posix()} has problems; tell the owner: " + "; ".join(bad) + "]")
+        out += [f"[OPEN CONFLICT in {path.as_posix()}: {c}]" for c in open_conflicts(parse(text))]
         out += [index_line(e) for e in parse(text)] or ["(no decisions recorded yet)"]
     used = 0
     for i, line in enumerate(out):
@@ -253,8 +272,13 @@ def main(argv):
         cmd_update(args)
     elif cmd == "check":
         p = file_arg(args)
-        bad = problems(p.read_text(encoding="utf-8"))
-        print("\n".join(f"{p}: {b}" for b in bad) or f"{p}: ok")
+        text = p.read_text(encoding="utf-8")
+        entries = parse(text)
+        bad = problems(text) + open_conflicts(entries)
+        for line in bad + notes(entries):
+            print(f"{p}: {line}")
+        if not bad:
+            print(f"{p}: ok")
         return 1 if bad else 0
     elif cmd == "reindex":
         reindex(file_arg(args))

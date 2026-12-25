@@ -92,7 +92,7 @@ store. Then start a new session and ask "which decisions do you know about?".
 
 **Handy commands** (optional, from `hooks/decisions.py`):
 `python3 ~/.claude/decisions/decisions.py check` tests the layout of the
-project store; `reindex` rebuilds its index; `find word` and `show D-007`
+project store (layout, open conflicts, long titles); `reindex` rebuilds its index; `find word` and `show D-007`
 print entries.
 
 **For the cloud version of Claude Code (claude.ai/code, phone)** the files in
@@ -193,7 +193,7 @@ can reach.
 - **Read it now and then.** Open `DECISIONS.md` every month or two. Delete
   what no longer applies, fix what is unclear. Claude is told to ask you about
   old decisions that stopped looking good; it is your file, though.
-- **Keep it small.** One decision per entry, a title of a few words, one or two
+- **Keep it small.** One decision per entry, a title of a few words on where it is relevant, one or two
   sentences of summary. The index is read every session; a long one wastes
   context.
 - **Few topics.** A handful of words you reuse (workflow, style, safety, ...),

@@ -14,14 +14,16 @@ Fixes and improvements go there; see `MAINTAINING.md`.
 
 - Every durable preference or rule you give Claude is written down at once, as
   one short entry with your **exact words**, a date and a few keywords.
-- At the start of a session Claude sees only a **list of titles** (cheap).
-  Before it acts on a decision it must open the **full entry**: a title alone
-  can mislead.
-- Only **current** decisions are kept. A changed decision overwrites the old
-  one. One-off instructions ("do it now") are not recorded.
-- Claude never contradicts or quietly replaces one of your decisions: it asks.
-  It may question an old decision that stopped looking good, but still follows
-  it until you say otherwise.
+- At the start of a session Claude sees only a **list of titles** (cheap). For
+  the area it works on it reads the **full entries**: a title alone can mislead.
+- Only **current** decisions are kept. A replaced decision is overwritten, an
+  outdated one deleted. One-off instructions ("do it now") are not recorded.
+- A new wish that **conflicts** with an older decision is never simply
+  accepted: Claude asks you, with both quotes. A "maybe" stays a maybe, and
+  going against it is asked too.
+- Claude never contradicts or quietly replaces one of your decisions. It may
+  question an old decision that stopped looking good, but still follows it until
+  you say otherwise.
 
 ## What is in here
 

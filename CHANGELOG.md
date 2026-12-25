@@ -4,6 +4,14 @@ Versions follow `MAJOR.MINOR.PATCH` (see `MAINTAINING.md`). The version in
 `VERSION` is the same as the "Kit version" written in the first lines of the
 instruction block in `INSTRUCTIONS.md`.
 
+## 1.3.0
+
+- A conflict with an older decision is never simply accepted: Claude searches for
+  related entries before recording and asks with both quotes and dates.
+- A "maybe" stays a maybe (shown in the index); going against it is asked too.
+- The whole message is gone through; titles say where an entry is relevant;
+  the area worked on is read in full once; briefs carry your exact words.
+
 ## 1.2.0
 
 - New rule in HOW TO USE THE STORE: when a decision names a tool for a job (task
