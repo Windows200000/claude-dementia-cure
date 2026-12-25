@@ -84,7 +84,7 @@ def open_conflicts(entries):
     """A "Links: conflicts D-nnn" stays on an entry until the owner has settled it."""
     out = []
     for e in entries:
-        for found in re.findall(r"conflicts\s+(D-\d+(?:\s*,\s*D-\d+)*)", e["fields"].get("Links", ""), re.I):
+        for found in re.findall(r"conflicts\s+((?:(?:project|general)\s+)?D-\d+(?:\s*,\s*(?:(?:project|general)\s+)?D-\d+)*)", e["fields"].get("Links", ""), re.I):
             out.append(f"{e['id']}: open conflict with {found}: ask the owner with both quotes and dates, then settle both")
     return out
 
@@ -116,7 +116,8 @@ def problems(text):
             out.append(f"{who}: Words too short (need 3 words or 12 characters): quote more")
         if re.match(r"(expired|outdated|overtaken|replaced|superseded)\b", f.get("Status", ""), re.I):
             out.append(f"{who}: outdated or overtaken entries are deleted, not kept")
-        if f.get("Status", "").lower().startswith("maybe") != e["title"].lower().endswith("(maybe)"):
+        status, marked = f.get("Status", "").lower(), e["title"].lower().endswith("(maybe)")
+        if status.startswith("maybe") and not marked or marked and not status.startswith(("maybe", "proposed")):
             out.append(f"{who}: a maybe has both 'Status: maybe' and a title ending '(maybe)'")
     if idx is not None and idx != [index_line(e) for e in entries]:
         out.append("INDEX is out of step with the entries (run: decisions.py reindex)")
