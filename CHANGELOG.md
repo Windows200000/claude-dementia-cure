@@ -4,6 +4,14 @@ Versions follow `MAJOR.MINOR.PATCH` (see `MAINTAINING.md`). The version in
 `VERSION` is the same as the "Kit version" written in the first lines of the
 instruction block in `INSTRUCTIONS.md`.
 
+## 1.4.0
+
+- A local MCP server (`hooks/decisions_mcp.py`, one tool): Claude Code and Claude
+  Desktop can use it, set up on a first setup or when you ask. An update never
+  installs or runs code.
+- The block is now a short CORE plus FULL RULES. Without a server nothing else
+  changes; the second part may be kept in its own file.
+
 ## 1.3.0
 
 - A conflict with an older decision is never simply accepted: Claude searches for

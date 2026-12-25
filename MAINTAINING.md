@@ -35,7 +35,9 @@ Do not fix a copy and leave the repo stale.
    `README.md`, `DECISIONS.md` (template header), `examples/DECISIONS.example.md`, `hooks/decisions.py`.
 4. Line endings: the files use LF. If you are on Windows, turn `core.autocrlf` off for this
    clone, otherwise edits can fail to match.
-5. Test the hook after changing it: `python3 hooks/decisions.py check examples/DECISIONS.example.md`.
+5. Test after changing the hook, the server or the block: `python3 -m unittest discover tests` and
+   `python3 hooks/decisions.py check examples/DECISIONS.example.md`. The server reads its core and
+   full rules from `INSTRUCTIONS.md` (keep the `===== ... =====` marker lines); never copy that text into code.
 6. Read `git diff` against Rule 1, commit with a short message that says what and why, and push
    to `main`.
 7. Release: bump `VERSION` (patch = wording fix, minor = new or changed rule, major = layout
@@ -55,4 +57,5 @@ Do not fix a copy and leave the repo stale.
 | Setup steps unclear for one environment | `GUIDE.md` |
 | Store layout or header text | `DECISIONS.md` (template) and the layout in the block |
 | Index/search/check helper | `hooks/decisions.py` |
+| MCP server (record, settle, lookup) | `hooks/decisions_mcp.py` (parsing stays in `decisions.py`) |
 | This process | `MAINTAINING.md` |

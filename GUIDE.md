@@ -84,6 +84,26 @@ nothing in a folder without a store. Claude Code allows at most 10,000
 characters from a hook; with a longer index the script cuts the list and says
 so (that is roughly 150 to 200 decisions; then trim the store or split it).
 
+**Instead of the long block: the MCP server.** Claude sets this up by itself on
+a first setup, or when you ask ("set up the decision store's MCP server"); an
+update of the block never installs it.
+
+1. `decisions.py`, `decisions_mcp.py` and `INSTRUCTIONS.md` go into
+   `~/.claude/decisions/`.
+2. `claude mcp add --scope user decisions -- python3 /full/path/to/.claude/decisions/decisions_mcp.py`
+3. The block in `~/.claude/CLAUDE.md` shrinks to the START line, the END line and
+   between them "Kit version: <version>, served by the decision-store MCP server:
+   ..." (wording in the block's SETUP). The script goes by these words.
+4. Keep the hook of step 4: it prints the index only when it is too long for the
+   server instructions (4,096 characters in current Claude Code, 2,048 in
+   versions before 2.1.296, where a longer list is cut and Claude is told to ask
+   for it), and it refreshes the server's `INSTRUCTIONS.md` weekly (text only).
+5. Claude Code may ask once whether the tool `decision_store` may be used.
+
+The server runs on your machine only (stdio) and reads and writes nothing but
+the two store files. To remove it: `claude mcp remove decisions` and paste the
+block again.
+
 **Step 5: check that it works.**
 Start Claude Code in a project, say "from now on, always answer in short
 sentences", and look: a new entry with your exact words should appear in the
@@ -166,6 +186,12 @@ by a connector or by memory, not by Project knowledge.
 ---
 
 ## 3. Claude Desktop with a filesystem extension
+
+The kit's own server (section 1) works here too: add it to Claude Desktop's MCP
+settings with the command `python3 /full/path/decisions_mcp.py` and, for a
+project store, the environment variable `DECISIONS_PROJECT_DIR`. Without a hook
+nothing refreshes its `INSTRUCTIONS.md`; ask Claude to run
+`decisions.py update` now and then. (Not tested in Claude Desktop.)
 
 Claude Desktop can run local MCP servers and extensions (Settings,
 Extensions; the official Filesystem server lets Claude read and write the

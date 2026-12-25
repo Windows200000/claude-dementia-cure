@@ -32,6 +32,8 @@ Fixes and improvements go there; see `MAINTAINING.md`.
 | `INSTRUCTIONS.md` | The one instruction block to paste everywhere, plus a short version for small text boxes. |
 | `DECISIONS.md` | The empty store: the file Claude reads and writes (an index of titles, then the entries). |
 | `GUIDE.md` | One-time setup per place: Claude Code, Claude Desktop, claude.ai chats and Projects, and what the research found about memory, past chats and connectors. |
+| `hooks/decisions_mcp.py` | Optional local MCP server (Python 3 only, stdio): short core and index as server instructions, full rules in its one tool (find, show, area, record, settle). |
+| `tests/test_kit.py` | Tests of the helper and the server. |
 | `hooks/decisions.py` | Optional helper (Python 3 only): prints the index at session start for Claude Code, checks the file, rebuilds the index, searches. |
 | `claude-code/settings.hook.json` | Optional snippet for the Claude Code SessionStart hook. |
 | `examples/DECISIONS.example.md` | A filled-in example store with made-up entries. |
